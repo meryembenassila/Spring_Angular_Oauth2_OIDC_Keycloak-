@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import {ChangeDetectorRef, Component} from '@angular/core';
 
 @Component({
   selector: 'app-cutsomers',
@@ -6,4 +6,10 @@ import { Component } from '@angular/core';
   templateUrl: './customers.component.html',
   styleUrl: './customers.component.css',
 })
-export class Customers {}
+export class Customers {
+ constructor(private cdr: ChangeDetectorRef) {
+ }
+  ngOnInit(): void{
+    this.cdr.markForCheck();
+  }
+}

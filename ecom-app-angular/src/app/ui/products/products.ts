@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {ChangeDetectorRef, Component, OnInit} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 
 @Component({
@@ -12,7 +12,7 @@ export class Products implements OnInit {
 
   public products: any[] = [];
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient,private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.http.get<any[]>(
@@ -20,6 +20,7 @@ export class Products implements OnInit {
     ).subscribe({
       next: data => {
         this.products = data;
+        this.cdr.markForCheck();
         console.log(data);
       },
       error: err => {

@@ -1,16 +1,49 @@
-import { NgModule, provideBrowserGlobalErrorListeners } from '@angular/core';
+import {APP_INITIALIZER, NgModule, provideBrowserGlobalErrorListeners} from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 
 import { AppRoutingModule } from './app-routing-module';
 import { App } from './app';
 import { Products } from './ui/products/products';
 import { Customers } from './ui/cutsomers/customers.component';
-import {HttpClient, HttpClientModule} from '@angular/common/http';
+import {HTTP_INTERCEPTORS, HttpClient, HttpClientModule} from '@angular/common/http';
+import {KeycloakBearerInterceptor, KeycloakService} from 'keycloak-angular';
+//initialise Keycloak dans Angular.
+function initializeKeycloak(keycloak: KeycloakService) {
+  return () =>
+    keycloak.init({
+      config: {
+        url: 'http://localhost:8080',
+        realm: 'glsid-realme-enset',
+        clientId: 'app-test'
+      },
+      initOptions: {
+        onLoad: 'check-sso',
+        silentCheckSsoRedirectUri:
+          window.location.origin + '/assets/silent-check-sso.html'
+        //!! creé ce fichier html
+      }
+    })
+}
 
 @NgModule({
   declarations: [App, Products, Customers],
   imports: [BrowserModule, AppRoutingModule, HttpClientModule],
-  providers: [provideBrowserGlobalErrorListeners()],
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    KeycloakService,
+
+    {
+      provide: APP_INITIALIZER,//demande à Angular d'exécuter une fonction pendant l'initialisation de l'application.
+      useFactory: initializeKeycloak,//la fonction qui prépare l'initialisation de Keycloak.
+      multi: true,//ermet d'associer plusieurs fonctions d'initialisation au même  APP_INITIALIZER.
+      deps: [KeycloakService]//: indique qu'Angular doit injecter KeycloakService comme dépendance de initializeKeycloak
+    },
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: KeycloakBearerInterceptor,
+      multi: true
+    }
+  ],
   bootstrap: [App],
 })
 export class AppModule {}
