@@ -3,6 +3,7 @@ import { RouterModule, Routes } from '@angular/router';
 import {Products} from './ui/products/products';
 import {Customers} from './ui/cutsomers/customers.component';
 import {AuthGuard} from './guards/auth-guard';
+import {Orders} from './ui/orders/orders';
 
 const routes: Routes = [
   {
@@ -14,6 +15,12 @@ const routes: Routes = [
   {
     path: "customers",
     component: Customers,
+    canActivate: [AuthGuard],
+    data: { roles: ['USER'] }
+  },
+  {
+    path: "orders",
+    component: Orders,
     canActivate: [AuthGuard],
     data: { roles: ['USER'] }
   }
