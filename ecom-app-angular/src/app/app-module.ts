@@ -1,5 +1,5 @@
 import { APP_INITIALIZER, NgModule, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
+import { BrowserModule, provideClientHydration, withEventReplay } from '@angular/platform-browser';
 
 import { AppRoutingModule } from './app-routing-module';
 import { App } from './app';
@@ -8,6 +8,7 @@ import { Customers } from './ui/cutsomers/customers.component';
 import { HTTP_INTERCEPTORS, HttpClient, HttpClientModule } from '@angular/common/http';
 import { KeycloakBearerInterceptor, KeycloakService } from 'keycloak-angular';
 import { Orders } from './ui/orders/orders';
+import { OrdersDetails } from './ui/orders-details/orders-details';
 //initialise Keycloak dans Angular.
 function initializeKeycloak(keycloak: KeycloakService) {
   return () =>
@@ -26,7 +27,7 @@ function initializeKeycloak(keycloak: KeycloakService) {
 }
 
 @NgModule({
-  declarations: [App, Products, Customers, Orders],
+  declarations: [App, Products, Customers, Orders, OrdersDetails],
   imports: [BrowserModule, AppRoutingModule, HttpClientModule],
   providers: [
     provideBrowserGlobalErrorListeners(),
@@ -43,6 +44,7 @@ function initializeKeycloak(keycloak: KeycloakService) {
       useClass: KeycloakBearerInterceptor,
       multi: true,
     },
+    provideClientHydration(withEventReplay()),
   ],
   bootstrap: [App],
 })

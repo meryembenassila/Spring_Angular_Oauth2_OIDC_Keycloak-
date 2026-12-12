@@ -1,5 +1,6 @@
 import {ChangeDetectorRef, Component, OnInit} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
+import {Router} from '@angular/router';
 
 @Component({
   selector: 'app-orders',
@@ -8,10 +9,13 @@ import {HttpClient} from '@angular/common/http';
   styleUrl: './orders.css',
 })
 export class Orders implements OnInit {
+  getOrderDetails(order:any) {
+     this.router.navigateByUrl("order-details/"+order.id)
+  }
 
   public orders: any[] = [];
 
-  constructor(private http: HttpClient,private cdr: ChangeDetectorRef) {}
+  constructor(private http: HttpClient,private cdr: ChangeDetectorRef,private router :Router) {}
 
   ngOnInit(): void {
     this.http.get<any[]>(
