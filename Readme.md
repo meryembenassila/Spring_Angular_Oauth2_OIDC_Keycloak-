@@ -77,7 +77,6 @@ Les rôles définissent les droits d'accès (par exemple `USER` et `ADMIN`).
 
 ### 2.1 Authentification avec le mot de passe (grant `password`)
 
-Requête vers le endpoint `token` de Keycloak avec le nom d'utilisateur et le mot de passe.
 
 ![Requête Password : configuration](img_14.png)
 
@@ -89,7 +88,6 @@ Requête vers le endpoint `token` de Keycloak avec le nom d'utilisateur et le mo
 
 ### 2.2 Analyse des tokens JWT
 
-Les tokens JWT peuvent être décodés pour inspecter leurs claims (émetteur, expiration, rôles, etc.).
 
 **Access Token**
 
@@ -174,7 +172,6 @@ Création de l'application Angular qui consomme l'API.
 
 ### 2.3 Récupération de l'utilisateur authentifié
 
-Spring Security permet de récupérer les informations de l'utilisateur courant à partir du JWT.
 
 ![Utilisateur authentifié](img_31.png)
 
@@ -227,7 +224,7 @@ npm install keycloak-angular@21 keycloak-js
 
 ### 4.1 Page de login
 
-Activation de l'inscription (*register*), de l'authentification par email ou username, du mot de passe oublié (*forgot password*) et de « se souvenir de moi » (*remember me*).
+Activation de *register*, de l'authentification par email ou username, du *forgot password* et de *remember me*.
 
 ![Page de login 1](img_39.png)
 
