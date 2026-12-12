@@ -3,247 +3,306 @@
 ![img.png](img.png)
 
 ## Partie 1 : Mise en place de Keycloak et gestion de l'authentification avec OAuth 2.0 / OpenID Connect
+### 1.1 Téléchargement de Keycloak 19
 
-### 1. Télécharger Keycloak 19
+Télécharger la distribution de Keycloak 19 depuis le site officiel, puis la décompresser.
 
-![img_1.png](img_1.png)
+![Téléchargement de Keycloak 19](img_1.png)
 
-### 2. Démarrer Keycloak
+### 1.2 Démarrage de Keycloak
 
-Depuis le dossier `bin` de Keycloak, exécuter la commande suivante :
+Depuis le dossier `bin` de Keycloak, lancer le serveur en mode développement :
 
 ```bash
 kc.bat start-dev
 ```
 
-![img_2.png](img_2.png)
+![Démarrage de Keycloak](img_2.png)
 
-### 3. Créer un compte administrateur
+### 1.3 Création du compte administrateur
 
-![img_3.png](img_3.png)
+Au premier accès à la console, créer le compte administrateur qui permettra de gérer Keycloak.
 
-### 4. Créer un Realm
+![Création du compte administrateur](img_3.png)
 
-![img_4.png](img_4.png)
+### 1.4 Création du Realm
 
-![img_13.png](img_13.png)
+Un **realm** est un espace isolé qui regroupe les utilisateurs, les rôles et les clients d'une application.
 
-### 5. Créer un client à sécuriser
+![Création du realm](img_4.png)
 
-![img_5.png](img_5.png)
+![Realm créé](img_13.png)
 
-### 6. Créer des utilisateurs
+### 1.5 Création du client à sécuriser
 
-- **USER1**
+Le **client** représente l'application qui va déléguer son authentification à Keycloak.
 
-![img_8.png](img_8.png)
+![Création du client](img_5.png)
 
-![img_36.png](img_36.png)
+### 1.6 Création des utilisateurs
 
-- **USER2**
+Deux utilisateurs sont créés pour tester les différents niveaux d'accès.
 
-![img_10.png](img_10.png)
+**USER1**
 
-### 7. Créer des rôles
+![Création de USER1](img_8.png)
 
-![img_7.png](img_7.png)
+![Mot de passe de USER1](img_36.png)
 
-![img_6.png](img_6.png)
+**USER2**
 
-### 8. Affecter les rôles aux utilisateurs
+![Création de USER2](img_10.png)
 
-- **USER1**
+### 1.7 Création des rôles
 
-![img_11.png](img_11.png)
+Les rôles définissent les droits d'accès (par exemple `USER` et `ADMIN`).
 
-- **USER2**
+![Création des rôles](img_7.png)
 
-![img_12.png](img_12.png)
+![Liste des rôles](img_6.png)
 
-### 9. Tests avec Postman
+### 1.8 Affectation des rôles aux utilisateurs
 
-#### Tester l'authentification avec le mot de passe
+**USER1**
 
-![img_14.png](img_14.png)
+![Rôles de USER1](img_11.png)
 
-![img_15.png](img_15.png)
+**USER2**
 
-**Résultat :**
-
-![img_16.png](img_16.png)
-
-#### Analyser le contenu des deux JWT : Access Token et Refresh Token
-
-- **JWT Access Token**
-
-![img_17.png](img_17.png)
-
-- **Refresh Token**
-
-![img_61.png](img_61.png)
-
-#### Tester l'authentification avec le Refresh Token
-
-![img_18.png](img_18.png)
-
-#### Tester l'authentification avec Client ID et Client Secret
-
-![img_19.png](img_19.png)
-
-![img_20.png](img_20.png)
-
-**Résultat :**
-
-![img_21.png](img_21.png)
-
-> **Remarque :** une fois le client configuré avec un secret, il faut également fournir le `client_secret` lors de l'authentification avec le mot de passe.
-
-![img_22.png](img_22.png)
+![Rôles de USER2](img_12.png)
 
 ---
 
-## Partie 2 : Sécuriser une architecture microservices Spring / Angular avec Keycloak
+## 2. Tests avec Postman
 
-### 1. Microservice `inventory-service`
+### 2.1 Authentification avec le mot de passe (grant `password`)
 
-Création du microservice :
+Requête vers le endpoint `token` de Keycloak avec le nom d'utilisateur et le mot de passe.
 
-![img_23.png](img_23.png)
+![Requête Password : configuration](img_14.png)
 
-La sécurité a été configurée avec un `SecurityFilterChain` et la configuration CORS. Tests :
+![Requête Password : paramètres](img_15.png)
 
-![img_24.png](img_24.png)
+**Résultat :** Keycloak retourne un `access_token` et un `refresh_token`.
 
-![img_25.png](img_25.png)
+![Résultat de l'authentification](img_16.png)
 
-### 2. Frontend Angular
+### 2.2 Analyse des tokens JWT
 
-![img_26.png](img_26.png)
+Les tokens JWT peuvent être décodés pour inspecter leurs claims (émetteur, expiration, rôles, etc.).
 
-### 3. Sécuriser le backend
+**Access Token**
 
-- Création du realm, du client, des utilisateurs et des rôles.
-- Configuration de Spring Security en tant que **Resource Server** utilisant les JWT, avec la configuration par défaut.
+![Contenu de l'Access Token](img_17.png)
 
-#### Tester l'authentification avec le mot de passe
+**Refresh Token**
 
-![img_56.png](img_56.png)
+![Contenu du Refresh Token](img_61.png)
 
-#### Tester l'authentification avec le Refresh Token
+### 2.3 Authentification avec le Refresh Token
 
-![img_57.png](img_57.png)
+Le `refresh_token` permet d'obtenir un nouvel Access Token sans redemander le mot de passe.
 
-#### Tester l'authentification avec Client ID et Client Secret
+![Authentification avec le Refresh Token](img_18.png)
 
-![img_29.png](img_29.png)
+### 2.4 Authentification avec Client ID et Client Secret (grant `client_credentials`)
 
-#### Récupérer les informations de l'utilisateur actuellement authentifié dans Spring Security
+Ce flux est utilisé pour l'authentification de service à service, sans utilisateur.
 
-![img_31.png](img_31.png)
+![Client Credentials : configuration](img_19.png)
 
-#### Récupérer les produits en utilisant le JWT
+![Client Credentials : paramètres](img_20.png)
 
-![img_30.png](img_30.png)
+**Résultat :**
 
-#### Ajout de `JwtAuthConverter`
+![Résultat Client Credentials](img_21.png)
 
-Ajout d'un `JwtAuthConverter` qui transforme le JWT en `JwtAuthenticationToken` en ajoutant les rôles Keycloak aux autorités Spring Security.
+> **Remarque :** une fois le client configuré avec un secret (accès confidentiel), le `client_secret` doit aussi être fourni lors de l'authentification avec le mot de passe.
 
-![img_32.png](img_32.png)
+![Password avec client_secret](img_22.png)
 
-#### Exiger des rôles sur les endpoints
+---
 
-Des rôles ont ensuite été exigés sur les endpoints. Tests :
+# Partie 2 : Sécurisation de l'architecture microservices
 
-- **Accès refusé** à un endpoint nécessitant le rôle `ADMIN`, avec un JWT appartenant à un utilisateur qui n'a que le rôle `USER` :
+## 1. `inventory-service`
 
-![img_34.png](img_34.png)
+### 1.1 Création du microservice
 
-- **Accès accepté** à un endpoint nécessitant le rôle `ADMIN`, avec un JWT appartenant à un utilisateur qui possède les rôles `USER` et `ADMIN` :
+Création du microservice qui gère les produits.
 
-![img_35.png](img_35.png)
+![Création de inventory-service](img_23.png)
 
-### 4. Sécuriser le frontend
+### 1.2 Configuration initiale de la sécurité
 
-Installer les dépendances :
+La sécurité est configurée avec un bean `SecurityFilterChain`, ainsi que la configuration **CORS** pour autoriser les appels depuis le frontend Angular.
+
+Tests :
+
+![Test 1](img_24.png)
+
+![Test 2](img_25.png)
+
+### 1.3 Frontend Angular
+
+Création de l'application Angular qui consomme l'API.
+
+![Application Angular](img_26.png)
+
+---
+
+## 2. Sécurisation du backend
+
+### 2.1 Spring Security en Resource Server
+
+- Création du realm, du client, des utilisateurs et des rôles dans Keycloak.
+- Configuration de Spring Security comme **OAuth2 Resource Server** utilisant les **JWT**, avec la configuration par défaut.
+
+### 2.2 Tests d'authentification
+
+**Avec le mot de passe**
+
+![Test Password](img_56.png)
+
+**Avec le Refresh Token**
+
+![Test Refresh Token](img_57.png)
+
+**Avec Client ID et Client Secret**
+
+![Test Client Credentials](img_29.png)
+
+### 2.3 Récupération de l'utilisateur authentifié
+
+Spring Security permet de récupérer les informations de l'utilisateur courant à partir du JWT.
+
+![Utilisateur authentifié](img_31.png)
+
+### 2.4 Récupération des produits avec un JWT
+
+![Appel de l'API avec JWT](img_30.png)
+
+### 2.5 Conversion des rôles Keycloak : `JwtAuthConverter`
+
+Par défaut, Spring ne reconnaît pas les rôles contenus dans le JWT de Keycloak. Un `JwtAuthConverter` a été ajouté : il transforme le JWT en `JwtAuthenticationToken` en ajoutant les rôles Keycloak aux autorités Spring Security.
+
+![JwtAuthConverter](img_32.png)
+
+### 2.6 Autorisation par rôle sur les endpoints
+
+Des rôles sont exigés sur les endpoints. Tests :
+
+-  **Accès refusé** : endpoint nécessitant le rôle `ADMIN`, avec un JWT d'un utilisateur qui n'a que le rôle `USER`.
+
+![Accès refusé](img_34.png)
+
+-  **Accès accepté** : endpoint nécessitant le rôle `ADMIN`, avec un JWT d'un utilisateur qui possède les rôles `USER` et `ADMIN`.
+
+![Accès accepté](img_35.png)
+
+---
+
+## 3. Sécurisation du frontend Angular
+
+### 3.1 Installation
 
 ```bash
 npm install keycloak-angular@21 keycloak-js
 ```
 
-- Configurer la communication entre Keycloak et Angular via `app.module.ts`.
-- Créer un guard qui vérifie que l'utilisateur est authentifié et possède les rôles requis avant d'accéder à une route.
+### 3.2 Configuration
 
-Tests :
+- Configuration de la communication entre Keycloak et Angular dans `app.module.ts`.
+- Création d'un **guard** qui vérifie que l'utilisateur est authentifié et possède les rôles requis avant d'accéder à une route.
 
-![img_37.png](img_37.png)
+### 3.3 Tests
 
-![img_38.png](img_38.png)
+![Test frontend 1](img_37.png)
 
-#### Personnaliser la page de login Keycloak
+![Test frontend 2](img_38.png)
 
-- Inscription (register), authentification par email ou username, mot de passe oublié (forgot password), « se souvenir de moi » (remember me).
+---
 
-![img_39.png](img_39.png)
+## 4. Personnalisation de Keycloak
 
-![img_40.png](img_40.png)
+### 4.1 Page de login
 
-- Assigner automatiquement le rôle `USER` à chaque nouvel utilisateur qui s'enregistre.
+Activation de l'inscription (*register*), de l'authentification par email ou username, du mot de passe oublié (*forgot password*) et de « se souvenir de moi » (*remember me*).
 
-![img_41.png](img_41.png)
+![Page de login 1](img_39.png)
 
-![img_42.png](img_42.png)
+![Page de login 2](img_40.png)
 
-`USER3` peut accéder à la page `customers` parce qu'il a reçu le rôle `USER` par défaut.
+### 4.2 Rôle par défaut pour les nouveaux utilisateurs
 
-![img_43.png](img_43.png)
+Chaque nouvel utilisateur qui s'inscrit reçoit automatiquement le rôle `USER`.
 
-- Double authentification (2FA).
+![Rôle par défaut 1](img_41.png)
 
-![img_44.png](img_44.png)
+![Rôle par défaut 2](img_42.png)
 
-![img_45.png](img_45.png)
+`USER3` peut accéder à la page `customers` car il a reçu le rôle `USER` par défaut.
 
-- Personnaliser la politique de mot de passe.
+![Accès de USER3](img_43.png)
 
-![img_46.png](img_46.png)
+### 4.3 Double authentification (2FA)
 
-![img_47.png](img_47.png)
+![2FA 1](img_44.png)
 
-- Ajouter des providers d'identité (Google, Facebook) dans l'authentification.
+![2FA 2](img_45.png)
 
-![img_51.png](img_51.png)
+### 4.4 Politique de mot de passe
 
-### 5. Microservice `order-service`
+Définition de règles de complexité pour les mots de passe.
 
-![img_48.png](img_48.png)
+![Politique de mot de passe 1](img_46.png)
 
-![img_49.png](img_49.png)
+![Politique de mot de passe 2](img_47.png)
 
-#### Communication avec `inventory-service` via OpenFeign
+### 4.5 Fournisseurs d'identité (Google, Facebook)
 
-![img_52.png](img_52.png)
+Ajout de l'authentification via des providers externes.
 
-![img_53.png](img_53.png)
+![Identity providers](img_51.png)
 
-![img_54.png](img_54.png)
+---
 
-#### Sécuriser le service avec Keycloak
+## 5. `order-service`
 
-![img_55.png](img_55.png)
+### 5.1 Création du microservice
 
-![img_58.png](img_58.png)
+![order-service 1](img_48.png)
 
-![img_59.png](img_59.png)
+![order-service 2](img_49.png)
 
-#### Page `orders` dans Angular
+### 5.2 Communication avec `inventory-service` via OpenFeign
 
-![img_60.png](img_60.png)
+`OpenFeign` permet à `order-service` d'appeler `inventory-service` de façon déclarative.
 
-#### Intercepteur OpenFeign
+![OpenFeign 1](img_52.png)
 
-Création d'un intercepteur OpenFeign pour transmettre le token de `order-service` vers `inventory-service` afin de récupérer les produits.
+![OpenFeign 2](img_53.png)
 
-![img_62.png](img_62.png)
+![OpenFeign 3](img_54.png)
 
-![img_64.png](img_64.png)
+### 5.3 Sécurisation avec Keycloak
+
+![Sécurité order-service 1](img_55.png)
+
+![Sécurité order-service 2](img_58.png)
+
+![Sécurité order-service 3](img_59.png)
+
+### 5.4 Page `orders` dans Angular
+
+![Page orders](img_60.png)
+
+### 5.5 Intercepteur OpenFeign
+
+Création d'un intercepteur OpenFeign qui transmet le token de `order-service` vers `inventory-service`, afin que ce dernier accepte la requête et retourne les produits.
+
+![Intercepteur 1](img_62.png)
+
+![Intercepteur 2](img_64.png)
+
+---
